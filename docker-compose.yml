@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secretpassword
+      POSTGRES_DB: cleanroom_db
+    ports:
+      - "5432:5432"
+
+  # --- THE TICKET WHEEL ---
+  # An ultra-fast, in-memory message broker
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+      - redis # The Receptionist needs to reach the Ticket Wheel
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://admin:secretpassword@db:5432/cleanroom_db
+      - CELERY_BROKER_URL=redis://redis:6379/0
+
+  # --- THE PREP COOK ---
+  # A dedicated worker who ONLY does AI math in the background
+  worker:
+    build: .
+    command: celery -A tasks worker --loglevel=info
+    depends_on:
+      - db
+      - redis
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://admin:secretpassword@db:5432/cleanroom_db
+      - CELERY_BROKER_URL=redis://redis:6379/0

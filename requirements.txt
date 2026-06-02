@@ -1,0 +1,15 @@
+fastapi
+uvicorn
+sqlalchemy[asyncio]
+asyncpg
+alembic
+pyjwt
+passlib[bcrypt]
+langchain-core
+langchain
+langchain-community
+sentence-transformers
+celery
+redis
+pytest
+httpx
