@@ -30,9 +30,12 @@ jobs:
         pip install pytest httpx
 
     # Step 4: Run the Automated Security & Health Tests
+    # Step 4: Run the Automated Security & Health Tests
     - name: Run Pytest Suite
+      env:
+        PYTHONPATH: .
       run: |
-        pytest tests/
+        python -m pytest tests/
 
     # Step 5: If tests pass, build the Docker Container!
     - name: Build Docker Containers
